@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/CP5_P08_Verified_Tag.html"
+    }
+  ]
+}
