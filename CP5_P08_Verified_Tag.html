@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verified Tag — CP5 Prototype Ready · P08 Beyond the Rumour Mill</title>
+<meta name="description" content="INT335 Design Thinking CP5: a clickable low-fidelity prototype that tells placement-bound students whether an update is officially verified before they act on it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e0f12; --ink2:#15171b; --line:rgba(244,239,230,.10); --glass:rgba(244,239,230,.045);
+  --ivory:#f4efe6; --mute:#8d8f96; --gold:#d8b46c; --ok:#79cfa5; --warn:#e9a65c;
+  --r:22px; --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--ink);color:var(--ivory);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+section{padding:120px 0;position:relative}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.08}
+h2{font-size:clamp(2rem,4.4vw,3.4rem);max-width:18ch}
+h3{font-size:1.35rem;font-weight:500}
+.lede{color:var(--mute);max-width:56ch;margin-top:18px;font-size:1.05rem}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:.82rem;color:var(--gold);padding:6px 14px;border:1px solid rgba(216,180,108,.3);border-radius:99px;background:rgba(216,180,108,.06)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(600px circle at var(--mx,70%) var(--my,10%),rgba(216,180,108,.10),transparent 60%),radial-gradient(900px circle at 0% 100%,rgba(121,207,165,.05),transparent 60%)}
+
+/* nav */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(980px,100% - 28px);z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 22px;transition:.4s}
+nav.s{background:rgba(14,15,18,.72)}
+.logo{font-family:var(--serif);font-size:1.15rem;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--gold),#8a6d34);display:grid;place-items:center;font-style:normal;font-size:.7rem;color:#1a1408}
+.links{display:flex;gap:4px}
+.links a{padding:8px 14px;border-radius:99px;font-size:.9rem;color:var(--mute);transition:.25s}
+.links a:hover,.links a.on{color:var(--ivory);background:rgba(244,239,230,.07)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:99px;font-weight:500;font-size:.95rem;border:1px solid var(--line);cursor:pointer;transition:.3s;font-family:inherit;color:var(--ivory);background:transparent}
+.btn.p{background:var(--ivory);color:#16130b;border-color:var(--ivory)}
+.btn.p:hover{background:var(--gold);border-color:var(--gold);transform:translateY(-2px)}
+.btn:not(.p):hover{background:rgba(244,239,230,.08);transform:translateY(-2px)}
+.menu{display:none;background:none;border:0;color:var(--ivory);font-size:1.4rem;cursor:pointer;padding:6px 12px}
+
+/* hero */
+.hero{min-height:100vh;display:flex;align-items:center;padding:140px 0 80px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center}
+.hero h1{font-size:clamp(2.8rem,7vw,5.6rem);margin:26px 0 24px}
+.hero h1 em{font-style:italic;font-weight:300;color:var(--gold)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+.stats{display:flex;gap:36px;margin-top:56px;flex-wrap:wrap}
+.stats b{font:500 1.9rem var(--serif);display:block}
+.stats span{color:var(--mute);font-size:.85rem}
+
+/* phone */
+.phone{width:290px;height:580px;border-radius:44px;padding:11px;background:linear-gradient(160deg,#2a2c33,#121317);border:1px solid rgba(244,239,230,.14);box-shadow:0 50px 90px -30px #000,0 0 0 1px #000;margin-inline:auto;position:relative}
+.screen{width:100%;height:100%;border-radius:34px;background:#f6f2ea;color:#1b1a17;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:86px;height:22px;border-radius:99px;background:#0b0b0d;z-index:5}
+.sbar{padding:38px 18px 10px}
+.sbar h4{font:500 1.25rem var(--serif);letter-spacing:-.01em}
+.sbar small{color:#7b786f;font-size:.72rem}
+.body{flex:1;overflow-y:auto;padding:0 14px 14px;scrollbar-width:none;animation:in .45s ease}
+.body::-webkit-scrollbar{display:none}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:6px;margin:4px 0 10px}
+.chip{font-size:.68rem;padding:4px 10px;border-radius:99px;background:#e9e3d6;color:#4a463d}
+.chip.a{background:#1b1a17;color:#f6f2ea}
+.u{background:#fff;border-radius:16px;padding:12px;margin-bottom:9px;border:1px solid #ebe5d8;cursor:pointer;transition:.25s;text-align:left;width:100%;font:inherit;color:inherit;display:block}
+.u:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(0,0,0,.25)}
+.u strong{font-size:.82rem;display:block;margin:6px 0 2px;font-weight:600}
+.u small{font-size:.68rem;color:#7b786f;display:block}
+.st{display:inline-flex;gap:5px;align-items:center;font-size:.66rem;font-weight:600;padding:3px 9px;border-radius:99px}
+.st.v{background:#d7f1e3;color:#1c6b45}.st.n{background:#fbe6c8;color:#8a5212}
+.alert{background:#1b1a17;color:#f6f2ea;border-radius:14px;padding:10px 12px;font-size:.72rem;margin-bottom:10px}
+.alert b{color:var(--gold)}
+.big{font:500 1.5rem/1.15 var(--serif);margin:10px 0 6px}
+.meta{font-size:.72rem;color:#5d5a52;border-top:1px solid #ebe5d8;padding:9px 0;display:flex;justify-content:space-between;gap:8px}
+.ban{border-radius:14px;padding:11px 12px;font-size:.74rem;margin:8px 0}
+.ban.v{background:#d7f1e3;color:#17553a}.ban.n{background:#fbe6c8;color:#7a470f}
+.pb{width:100%;border:0;border-radius:99px;padding:11px;font:600 .78rem var(--sans);cursor:pointer;margin-top:8px;transition:.2s}
+.pb.d{background:#1b1a17;color:#f6f2ea}.pb.l{background:#e9e3d6;color:#1b1a17}.pb:hover{transform:scale(1.02)}
+.row{display:flex;justify-content:space-between;font-size:.76rem;padding:9px 0;border-bottom:1px solid #ebe5d8}
+.row span:first-child{color:#7b786f}
+.back{background:none;border:0;font-size:.74rem;color:#7b786f;cursor:pointer;padding:0 0 6px;font-family:inherit}
+.demo-note{text-align:center;color:var(--mute);font-size:.8rem;margin-top:18px}
+
+/* cards */
+.grid{display:grid;gap:18px;margin-top:56px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{padding:30px;transition:.4s;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--x,50%) var(--y,0%),rgba(216,180,108,.12),transparent 60%);opacity:0;transition:.4s}
+.card:hover::before{opacity:1}.card:hover{border-color:rgba(216,180,108,.35);transform:translateY(-4px)}
+.card p{color:var(--mute);margin-top:10px;font-size:.95rem}
+.card .need{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:.82rem;color:var(--gold)}
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:start}
+.pov{padding:36px;font:300 1.4rem/1.5 var(--serif)}
+.pov small{display:block;font:400 .82rem var(--sans);color:var(--mute);margin-top:18px}
+
+/* prototype section */
+.proto{display:grid;grid-template-columns:auto 1fr;gap:70px;align-items:center;margin-top:56px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:16px;align-items:flex-start;text-align:left;padding:18px 20px;cursor:pointer;font:inherit;color:inherit;transition:.3s;width:100%}
+.step i{font:500 .85rem var(--serif);font-style:normal;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:.3s}
+.step.on{border-color:rgba(216,180,108,.5);background:rgba(216,180,108,.07)}
+.step.on i{background:var(--gold);color:#1a1408;border-color:var(--gold)}
+.step b{display:block;font-weight:500}.step span{color:var(--mute);font-size:.88rem}
+
+/* flow */
+.flow{display:flex;gap:0;margin-top:56px;overflow-x:auto;padding-bottom:10px}
+.node{flex:1;min-width:170px;padding:0 10px;position:relative;text-align:center}
+.node::after{content:"";position:absolute;top:22px;left:calc(50% + 28px);right:calc(-50% + 28px);height:1px;background:linear-gradient(90deg,var(--gold),var(--line))}
+.node:last-child::after{display:none}
+.dot{width:44px;height:44px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;border:1px solid rgba(216,180,108,.5);background:rgba(216,180,108,.08);font-family:var(--serif)}
+.node b{font-weight:500;display:block;font-size:.95rem}.node span{font-size:.82rem;color:var(--mute)}
+
+/* test plan */
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:.82rem}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.pill{font-size:.75rem;padding:3px 10px;border-radius:99px;background:rgba(216,180,108,.1);color:var(--gold);white-space:nowrap}
+.task{padding:24px 28px;margin-top:14px;display:flex;gap:20px;align-items:flex-start}
+.task i{font:italic 300 1.6rem var(--serif);color:var(--gold);line-height:1}
+.task p{font-family:var(--serif);font-size:1.15rem;line-height:1.45}
+.task small{display:block;color:var(--mute);font:400 .82rem var(--sans);margin-top:6px}
+.fcm{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;margin-top:24px}
+.fcm div{background:var(--ink2);padding:26px;min-height:120px}
+.fcm b{font-weight:500;display:block}.fcm span{color:var(--mute);font-size:.82rem}
+
+/* quotes */
+.quotes{columns:2;column-gap:18px;margin-top:56px}
+.q{break-inside:avoid;padding:30px;margin-bottom:18px}
+.q p{font:300 1.25rem/1.45 var(--serif)}
+.q small{display:block;margin-top:16px;color:var(--mute);font-size:.82rem}
+
+/* check */
+.check{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:40px}
+.check li{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:16px 20px;font-size:.92rem}
+.check li::before{content:"✓";color:#1a1408;background:var(--ok);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;flex:none;margin-top:2px}
+.team{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.team div{padding:18px 22px;min-width:220px}.team b{display:block;font-weight:500}.team span{color:var(--mute);font-size:.84rem}
+.closing{text-align:center;padding:90px 20px}
+.closing h2{margin-inline:auto;max-width:16ch}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mute);font-size:.84rem}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(max-width:920px){
+  .hero .wrap,.split,.proto{grid-template-columns:1fr;gap:44px}
+  .g3,.g2,.check{grid-template-columns:1fr}.quotes{columns:1}
+  .links{display:none;position:absolute;top:62px;left:0;right:0;flex-direction:column;padding:12px;background:rgba(14,15,18,.95);border:1px solid var(--line);border-radius:20px}
+  .links.o{display:flex}.menu{display:block}
+  section{padding:84px 0}.node{min-width:150px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<nav class="glass" id="nav" aria-label="Main">
+  <a href="#top" class="logo"><i>V</i>Verified Tag</a>
+  <div class="links" id="links">
+    <a href="#problem">Problem</a><a href="#mvp">MVP</a><a href="#prototype">Prototype</a><a href="#flow">Flow</a><a href="#test">Test plan</a><a href="#team">Team</a>
+  </div>
+  <a href="#prototype" class="btn p" style="padding:10px 20px">Try it</a>
+  <button class="menu" id="menu" aria-label="Open menu">☰</button>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="tag">CP5 · Prototype ready · P08 Beyond the Rumour Mill</span>
+      <h1>Know it’s true <em>before</em> you act on it.</h1>
+      <p class="lede">A paper-first, clickable prototype of the Verified Tag: a clear label that tells placement-bound students whether a deadline, rule or drive update is confirmed by the placement cell, and when it was last checked.</p>
+      <div class="cta">
+        <a class="btn p" href="#prototype">Open the prototype</a>
+        <a class="btn" href="#test">See the test plan</a>
+      </div>
+      <div class="stats">
+        <div><b>5</b><span>screens in the main path</span></div>
+        <div><b>43/45</b><span>screening score in CP4</span></div>
+        <div><b>5 + 2</b><span>testers planned, then re-test</span></div>
+      </div>
+    </div>
+    <div class="rv" id="heroPhone" style="transition-delay:.2s">
+      <div class="phone" data-parallax><div class="screen" id="heroScreen"></div></div>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap split">
+    <div class="rv">
+      <h2>Fast forwards beat slow notices.</h2>
+      <p class="lede">Students act on WhatsApp and Telegram messages first, because the official notice arrives later. Some of those messages carry old deadlines or dead links.</p>
+    </div>
+    <div class="rv">
+      <div class="glass pov">
+        Pre-final and final-year B.Tech students preparing for placements need a clear, dependable way to verify current eligibility, deadlines and role-relevant guidance, because informal forwards circulate faster than official updates.
+        <small>Point of view from CP3. Evidence: Junior_P01, Senior_P02, Senior_P03, Staff_P01, Obs_1.</small>
+      </div>
+      <div class="grid g2" style="margin-top:18px">
+        <div class="glass card"><h3>11 students</h3><p>asked staff to confirm a forwarded rule within 30 minutes (Obs_1).</p></div>
+        <div class="glass card"><h3>15–20 minutes</h3><p>spent sifting chats and links before coding practice began (Obs_2).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mvp">
+  <div class="wrap">
+    <div class="rv">
+      <h2>What this prototype is built to find out.</h2>
+      <p class="lede">The MVP tests one risky assumption, not a full product. If students do not notice, understand and trust the status label, nothing else in the idea matters.</p>
+    </div>
+    <div class="grid g3">
+      <article class="glass card rv"><h3>Do they notice it?</h3><p>Without being told, does the tester see the Verified / Unverified status on the feed?</p><div class="need">Need: tell current from old at a glance (Junior_P01)</div></article>
+      <article class="glass card rv"><h3>Do they understand it?</h3><p>Can they say, in their own words, who confirmed an update and when it was last checked?</p><div class="need">Need: know what is officially confirmed (Staff_P01)</div></article>
+      <article class="glass card rv"><h3>Does it change what they do?</h3><p>Faced with an unverified link, do they pause and check, or forward and apply anyway?</p><div class="need">Need: avoid wasted effort on fake links (Senior_P03)</div></article>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="glass card rv"><h3>In the MVP</h3><p>Verified / Unverified tag (I01), last-checked time and source (I05), a caution prompt before forwarding (I07), a one-page fact sheet with eligibility, rounds and deadline (I02).</p></div>
+      <div class="glass card rv"><h3>Left out on purpose</h3><p>Experience Cards, Senior Connect Hour, quizzes and logins. They stay for later iterations so this test answers one question cleanly.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="prototype">
+  <div class="wrap">
+    <div class="rv">
+      <h2>Try the main path yourself.</h2>
+      <p class="lede">Version 0.1, low fidelity. Tap inside the phone like a first-time user, or jump between the five screens. All companies, dates and times are dummy data.</p>
+    </div>
+    <div class="proto rv">
+      <div>
+        <div class="phone"><div class="screen" id="screen"></div></div>
+        <p class="demo-note" id="note">Screen 1 of 5</p>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="rv">
+      <h2>The user flow, start to finish.</h2>
+      <p class="lede">The main task a stranger should complete without anyone explaining it: find out whether a deadline is current, then decide what to do with an unconfirmed link.</p>
+    </div>
+    <div class="flow rv">
+      <div class="node"><div class="dot">1</div><b>Open updates</b><span>Feed shows status on every card</span></div>
+      <div class="node"><div class="dot">2</div><b>Read a verified update</b><span>Source and last-checked shown</span></div>
+      <div class="node"><div class="dot">3</div><b>Meet an unverified one</b><span>Caution banner explains the gap</span></div>
+      <div class="node"><div class="dot">4</div><b>Try to forward it</b><span>Prompt asks to confirm first</span></div>
+      <div class="node"><div class="dot">5</div><b>Check the fact sheet</b><span>Eligibility, rounds, deadline</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="test">
+  <div class="wrap">
+    <div class="rv">
+      <h2>How we will test it, silently.</h2>
+      <p class="lede">Testers get the prototype and three neutral tasks. The team does not explain, hint or help. If someone gets stuck, that is the finding.</p>
+    </div>
+    <div class="rv" style="margin-top:44px">
+      <div class="glass task"><i>1</i><div><p>“This is your phone. Find out when you need to register for Sample Co. A.”</p><small>Measures: finds correct deadline, time taken, what they tap first.</small></div></div>
+      <div class="glass task"><i>2</i><div><p>“A classmate sends you the Sample Co. B link. Decide what you would do next.”</p><small>Measures: pause, check or forward. Wording never mentions a label or tag.</small></div></div>
+      <div class="glass task"><i>3</i><div><p>“Find the eligibility rules for Sample Co. A.”</p><small>Measures: can they reach the fact sheet unaided.</small></div></div>
+    </div>
+    <div class="glass scroll rv" style="margin-top:28px">
+      <table>
+        <thead><tr><th>Round</th><th>Testers (anonymous codes)</th><th>Who</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>First test</td><td>Tester_T1 to Tester_T5</td><td>Pre-final and final-year students, mixed CGPA bands, not teammates</td><td><span class="pill">Lined up: confirm</span></td></tr>
+          <tr><td>Staff review</td><td>Staff_P01 (optional)</td><td>Placement cell staff, to check the tag fits how updates are published</td><td><span class="pill">To request</span></td></tr>
+          <tr><td>Re-test after fixes</td><td>Tester_R1, Tester_R2</td><td>Two new students who have not seen v0.1</td><td><span class="pill">Week 11–12</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid g2">
+      <div class="glass card rv"><h3>What counts as it working</h3><p>At least 4 of 5 testers find the correct deadline unaided, at least 4 of 5 notice the status without being prompted, and no team member explains anything during a session.</p></div>
+      <div class="glass card rv"><h3>What we record</h3><p>Observed actions, hesitations, questions asked, issues rated serious, medium or small, and one Feedback Capture Matrix per session.</p></div>
+    </div>
+    <div class="fcm rv">
+      <div><b>Liked</b><span>What testers said worked</span></div>
+      <div><b>Criticised</b><span>What confused or annoyed them</span></div>
+      <div><b>Asked</b><span>Questions they raised</span></div>
+      <div><b>New ideas</b><span>Suggestions they gave us</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="evidence">
+  <div class="wrap">
+    <div class="rv">
+      <h2>Built on what people actually told us.</h2>
+      <p class="lede">Every feature traces back to a CP2 interview. These are the voices behind the prototype.</p>
+    </div>
+    <div class="quotes">
+      <figure class="glass q rv"><p>“I trusted a forwarded message and nearly missed the deadline.”</p><small>Junior_P01, pre-final year student</small></figure>
+      <figure class="glass q rv"><p>“It’s chaotic tracking off-campus drives; you never know which link is genuine.”</p><small>Senior_P03, senior</small></figure>
+      <figure class="glass q rv"><p>“We first verify the information from the company before communicating it to the students.”</p><small>Staff_P01, placement cell staff</small></figure>
+      <figure class="glass q rv"><p>“Whenever there were discrepancies in information, I used to refer to the placement notice instead of just student messages.”</p><small>Senior_P02, senior</small></figure>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <div class="rv">
+      <h2>CP5 readiness, checked honestly.</h2>
+      <p class="lede">What the mentor looks for at this checkpoint, and where we stand.</p>
+    </div>
+    <ul class="check rv">
+      <li class="glass">Main path works end to end across five screens</li>
+      <li class="glass">The question the prototype tests is stated in writing</li>
+      <li class="glass">Test tasks are neutral and avoid leading words</li>
+      <li class="glass">Test plan written, with testers lined up</li>
+      <li class="glass">User flow documented</li>
+      <li class="glass">Version 0.2 reserved for fixes driven by feedback</li>
+    </ul>
+    <div class="team rv">
+      <div class="glass"><b>Harsh Garg</b><span>Team Lead · 12505876</span></div>
+      <div class="glass"><b>Pranav Kumar Singh</b><span>Research &amp; Design Lead · 12513009</span></div>
+      <div class="glass"><b>Suraj Kumar</b><span>Prototype Lead · 12512086</span></div>
+    </div>
+    <p class="demo-note" style="text-align:left;margin-top:22px">Section K4P25HW · Mentor Dr. Fayaz Ahmed Khan · INT335 Design Thinking, session 2026–27</p>
+  </div>
+</section>
+
+<div class="closing">
+  <h2 class="rv" style="margin-inline:auto">Next stop: five real users, and silence.</h2>
+  <div class="cta rv" style="justify-content:center"><a class="btn p" href="#prototype">Walk through the prototype again</a></div>
+</div>
+
+<footer><div class="wrap"><span>© 2026 Team K4P25HW · P08 Beyond the Rumour Mill</span><span>Lovely Professional University · School of Computer Science &amp; Engineering</span></div></footer>
+
+<script>
+const S=[
+{t:'Feed',n:'Open the updates feed',d:'Every card carries a visible status.',h:`
+<div class="sbar"><h4>Placement updates</h4><small>Dummy data for prototype</small></div>
+<div class="body"><div class="alert"><b>Deadline changed</b> · Sample Co. A registration moved. Tap to see.</div>
+<div class="chips"><span class="chip a">All</span><span class="chip">Verified</span><span class="chip">Unverified</span></div>
+<button class="u" data-go="1"><span class="st v">✓ Verified by Placement Cell</span><strong>Sample Co. A · Registration</strong><small>Last checked today, 10:40 AM</small></button>
+<button class="u" data-go="2"><span class="st n">! Unverified</span><strong>Sample Co. B · Off-campus link</strong><small>Forwarded in a class group · not checked</small></button>
+<button class="u" data-go="4"><span class="st v">✓ Verified by Placement Cell</span><strong>Sample Co. C · Selection rounds</strong><small>Last checked yesterday, 5:15 PM</small></button></div>`},
+{t:'Verified update',n:'Read a verified update',d:'Source and last-checked time up front.',h:`
+<div class="sbar"><button class="back" data-go="0">‹ Updates</button><h4>Sample Co. A</h4></div>
+<div class="body"><span class="st v">✓ Verified by Placement Cell</span>
+<div class="big">Register by Monday, 6:00 PM</div>
+<div class="ban v">Updated from Friday. Confirmed with the recruiter before publishing.</div>
+<div class="meta"><span>Source</span><span>Official placement notice</span></div>
+<div class="meta"><span>Last checked</span><span>Today, 10:40 AM</span></div>
+<button class="pb d" data-go="4">Open fact sheet</button></div>`},
+{t:'Unverified update',n:'Meet an unverified update',d:'Plain caution banner, no jargon.',h:`
+<div class="sbar"><button class="back" data-go="0">‹ Updates</button><h4>Sample Co. B</h4></div>
+<div class="body"><span class="st n">! Unverified</span>
+<div class="big">Apply via this off-campus link</div>
+<div class="ban n">Not confirmed by the placement cell. Check the source before you fill any form.</div>
+<div class="meta"><span>Source</span><span>Class group forward</span></div>
+<div class="meta"><span>Last checked</span><span>Never</span></div>
+<button class="pb l" data-go="3">Forward to a friend</button><button class="pb d" data-go="0">Back to updates</button></div>`},
+{t:'Forward prompt',n:'Try to forward it',d:'A pause before unconfirmed news spreads.',h:`
+<div class="sbar"><h4>Before you forward</h4></div>
+<div class="body"><div class="ban n" style="margin-top:14px"><b>This update is unverified.</b> If the date or link is wrong, your friends may act on it.</div>
+<div class="row"><span>Status</span><span>Unverified</span></div><div class="row"><span>Last checked</span><span>Never</span></div>
+<button class="pb d" data-go="4">Check the fact sheet first</button><button class="pb l" data-go="0">Forward anyway</button></div>`},
+{t:'Fact sheet',n:'Check the fact sheet',d:'Eligibility, rounds and deadline in one page.',h:`
+<div class="sbar"><button class="back" data-go="0">‹ Updates</button><h4>Sample Co. A fact sheet</h4></div>
+<div class="body"><span class="st v">✓ Verified by Placement Cell</span>
+<div style="margin-top:10px"><div class="row"><span>Minimum CGPA</span><span>Sample value</span></div><div class="row"><span>Backlogs</span><span>Sample rule</span></div>
+<div class="row"><span>Rounds</span><span>Test, technical, HR</span></div><div class="row"><span>Deadline</span><span>Mon, 6:00 PM</span></div><div class="row"><span>Last checked</span><span>Today, 10:40 AM</span></div></div>
+<button class="pb d" data-go="0">Done</button></div>`}
+];
+const $=s=>document.querySelector(s);
+const scr=$('#screen'),stepsEl=$('#steps'),note=$('#note');
+let cur=0;
+function go(i){
+  cur=i;scr.innerHTML='<div class="notch"></div>'+S[i].h;
+  scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  stepsEl.querySelectorAll('.step').forEach((b,k)=>b.classList.toggle('on',k===i));
+  note.textContent='Screen '+(i+1)+' of 5 · '+S[i].t;
+}
+S.forEach((s,i)=>{const b=document.createElement('button');b.className='glass step';b.innerHTML=`<i>${i+1}</i><div><b>${s.n}</b><span>${s.d}</span></div>`;b.onclick=()=>go(i);stepsEl.appendChild(b)});
+go(0);
+$('#heroScreen').innerHTML='<div class="notch"></div>'+S[0].h;
+
+/* reveal, nav, glow, parallax, card spotlight */
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>40),{passive:true});
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!reduce){
+  addEventListener('pointermove',e=>{document.documentElement.style.setProperty('--mx',e.clientX+'px');document.documentElement.style.setProperty('--my',e.clientY+'px')});
+  const p=document.querySelector('[data-parallax]');
+  addEventListener('scroll',()=>{if(scrollY<900)p.style.transform=`translateY(${scrollY*-.06}px) rotate(${scrollY*.004}deg)`},{passive:true});
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',(e.clientX-r.left)+'px');c.style.setProperty('--y',(e.clientY-r.top)+'px')}));
+}
+const L=$('#links');$('#menu').onclick=()=>L.classList.toggle('o');L.querySelectorAll('a').forEach(a=>a.onclick=()=>L.classList.remove('o'));
+const secs=[...L.querySelectorAll('a')];
+const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)secs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>so.observe(s));
+</script>
+</body>
+</html>
